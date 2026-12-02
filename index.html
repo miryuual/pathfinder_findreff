@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FindReff</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="topbar demo" id="demobar" hidden></div>
+<div class="topbar" id="abar" hidden></div>
+<header>
+  <div class="hd">
+    <a class="logo" href="#/beranda">FindReff</a>
+    <nav class="menu" id="menu" aria-label="Utama"></nav>
+    <form id="gf" role="search">
+      <input class="in" id="gq" type="search" placeholder="Cari di situs…" aria-label="Cari di seluruh situs">
+    </form>
+    <a class="btn sm" id="povlink" href="#/admin"> Login</a>
+    <button class="btn sm" id="alogout" type="button" hidden>Keluar</button>
+    <button class="btn sm" id="mb" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  <div class="w">
+    <div>
+      <h3>FindReff</h3>
+      <p>Layanan referensi digital Perpustakaan Universitas Negeri Malang.</p>
+    </div>
+    <div id="fkontak"></div>
+    <div>
+      <h3>Tautan resmi</h3>
+      <a href="https://lib.um.ac.id" target="_blank" rel="noopener noreferrer">Portal Perpustakaan UM</a>
+      <a href="https://repository.um.ac.id" target="_blank" rel="noopener noreferrer">Repository UM</a>
+    </div>
+    <div>
+      <h3>Halaman</h3>
+      <a href="#/koleksi/langganan">Koleksi referensi</a>
+      <a href="#/opac">Katalog OPAC &amp; nomor rak</a>
+      <a href="#/boolean">Pencarian Boolean</a>
+      <a href="#/bantuan" data-chat>Tanya pustakawan</a>
+      <a href="#/admin">Masuk admin / pustakawan</a>
+      <p>© 2026 Perpustakaan UM</p>
+    </div>
+  </div>
+</footer>
+
+<pf-chatbot id="chatbot"></pf-chatbot>
+
+<script src="assets/core.js" defer></script>
+<script src="assets/js/01-core.js" defer></script>
+<script src="assets/js/02-data-layer.js" defer></script>
+<script src="assets/js/03-admin-bar.js" defer></script>
+<script src="assets/js/04-state-search.js" defer></script>
+<script src="assets/js/05-ui-components.js" defer></script>
+<script src="assets/js/06-layout-router.js" defer></script>
+<script src="assets/js/07-page-beranda.js" defer></script>
+<script src="assets/js/08-page-penelusuran.js" defer></script>
+<script src="assets/js/09-page-panduan-koleksi.js" defer></script>
+<script src="assets/js/10-page-boolean.js" defer></script>
+<script src="assets/js/11-page-bantuan-cari.js" defer></script>
+<script src="assets/js/12-admin-config.js" defer></script>
+<script src="assets/js/13-admin-pages.js" defer></script>
+<script src="assets/js/14-admin-chat.js" defer></script>
+<script src="assets/js/15-events.js" defer></script>
+<script src="assets/js/16-expose-global.js" defer></script>
+<script src="assets/akademik.js" defer></script>
+<script src="assets/pf-chatbot.js" defer></script>
+<script src="assets/chat-trigger.js" defer></script>
+<script defer>
+(function pfRestoreAdminPanduanHeader() {
+  const ITEMS = [
+    ["#/admin/chat", "Live chat"],
+    ["#/admin/koleksi", "Koleksi & jurnal"],
+    ["#/admin/prodi", "Prodi & MK"],
+    ["#/admin/panduan", "Panduan & akses"],
+    ["#/admin/pengaturan", "Pengaturan"]
+  ];
+
+  function syncAdminMenu() {
+    const isAdmin = document.body.classList.contains("adm") || /^#\/?admin(\/|$)/i.test(location.hash || "");
+    const menu = document.getElementById("menu");
+    if (!isAdmin || !menu) return;
+
+    const currentHash = (location.hash || "#/admin/chat").toLowerCase().split("?")[0];
+    const hasAll = ITEMS.every(([href]) => !!menu.querySelector('a[href="' + href + '"]'));
+    const countMatches = menu.querySelectorAll("a").length === ITEMS.length;
+
+    if (!hasAll || !countMatches) {
+      menu.innerHTML = ITEMS.map(([href, label]) => {
+        const active = currentHash === href || (href === "#/admin/chat" && (currentHash === "#/admin" || currentHash === "#/admin/ringkasan"));
+        return '<a href="' + href + '" data-adm-header="1"' + (active ? ' aria-current="page"' : "") + '>' + label + "</a>";
+      }).join("");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    syncAdminMenu();
+    const menu = document.getElementById("menu");
+    if (menu && typeof MutationObserver !== "undefined") {
+      new MutationObserver(syncAdminMenu).observe(menu, { childList: true, subtree: true });
+    }
+  });
+  window.addEventListener("hashchange", () => setTimeout(syncAdminMenu, 0));
+  setInterval(syncAdminMenu, 300);
+})();
+</script>
+</body>
+</html>
